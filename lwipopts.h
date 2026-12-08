@@ -8,7 +8,7 @@
 #define NO_SYS                      0
 #endif
 #ifndef LWIP_SOCKET
-#define LWIP_SOCKET                 1
+#define LWIP_SOCKET                 0
 #endif
 #if PICO_CYW43_ARCH_POLL
 #define MEM_LIBC_MALLOC             1
@@ -18,7 +18,7 @@
 #endif
 #define MEM_ALIGNMENT               4
 #ifndef MEM_SIZE
-#define MEM_SIZE                    4000
+#define MEM_SIZE                    16000
 #endif
 #define MEMP_NUM_TCP_SEG            32
 #define MEMP_NUM_ARP_QUEUE          10
@@ -87,7 +87,10 @@
 #define DHCP_DEBUG                  LWIP_DBG_OFF
 
 #if !NO_SYS
-#define TCPIP_THREAD_STACKSIZE 1024
+// httpd callbacks (including the firmware upload and bootrom calls, which use
+// the caller's stack) run in the tcpip thread;
+// this port takes the size in bytes
+#define TCPIP_THREAD_STACKSIZE 8192
 #define TCPIP_THREAD_PRIO 3
 #define DEFAULT_THREAD_STACKSIZE 1024
 #define DEFAULT_RAW_RECVMBOX_SIZE 8
@@ -99,8 +102,13 @@
 
 // not necessary, can be done either way
 #define LWIP_TCPIP_CORE_LOCKING_INPUT 1
-
-#define LWIP_SO_RCVTIMEO 1
 #endif
+
+// lwIP httpd (pico_lwip_http)
+#define HTTPD_SERVER_PORT           8080
+#define HTTPD_FSDATA_FILE           "pico_fsdata.inc"   // generated from html/
+#define LWIP_HTTPD_SSI              1                   // fills in the .json files
+#define LWIP_HTTPD_SSI_INCLUDE_TAG  0                   // don't echo <!--#tag--> itself
+#define LWIP_HTTPD_SUPPORT_POST     1                   // firmware upload
 
 #endif
