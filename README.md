@@ -85,7 +85,14 @@ build/_deps/picotool/picotool reboot -u             # back into BOOTSEL so the b
 cmake --build build --target run                    # picotool puts server.elf into partition A
 ```
 
-After this, upload `build/server.elf` from the web page. USB flashing (`--target run`) also still works, because
+After this, upload `build/server.elf` from the web page, or with `curl` (same as submitting the form):
+
+```
+curl -F file=@build/server.elf http://<board IP>:8080/upload
+curl http://<board IP>:8080/status.json    # after the reboot: check last_update
+```
+
+USB flashing (`--target run`) also still works, because
 picotool writes into the partition the bootrom picks.
 
 If you change the partition table, run the `partition_table` target and these steps again.
